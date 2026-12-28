@@ -109,6 +109,12 @@ button {
   color: var(--muted);
 }
 
+.topbar .btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
 .lede {
   font-size: 1.05rem;
   line-height: 1.45;

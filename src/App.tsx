@@ -126,6 +126,7 @@ export default function App() {
   const [joinValue, setJoinValue] = useState('')
   const [joinError, setJoinError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [showLink, setShowLink] = useState(false)
   const [confirmReveal, setConfirmReveal] = useState(false)
   const [answerOpen, setAnswerOpen] = useState(false)
   const [timerSeconds, setTimerSeconds] = useState<number | null>(null)
@@ -397,6 +398,8 @@ export default function App() {
           config={screen.config}
           roundNumber={screen.roundNumber}
           copied={copied}
+          showLink={showLink}
+          onToggleLink={() => setShowLink((value) => !value)}
           onCopy={async () => {
             await navigator.clipboard.writeText(buildShareUrl(screen.config, screen.roundNumber))
             setCopied(true)
@@ -463,6 +466,9 @@ export default function App() {
               })
             }
           />
+          <button type="button" className="btn btn-ghost btn-block" onClick={goHome}>
+            Leave game
+          </button>
         </main>
       ) : null}
 
@@ -568,6 +574,9 @@ export default function App() {
           >
             Next Round
           </button>
+          <button type="button" className="btn btn-ghost btn-block" onClick={goHome}>
+            Leave game
+          </button>
           <p className="hint">Everyone tap Next Round together so the table stays on the same word.</p>
         </main>
       ) : null}
@@ -613,14 +622,18 @@ function Lobby({
   config,
   roundNumber,
   copied,
+  showLink,
   onCopy,
+  onToggleLink,
   onPickSeat,
   onHome,
 }: {
   config: GameConfig
   roundNumber: number
   copied: boolean
+  showLink: boolean
   onCopy: () => void
+  onToggleLink: () => void
   onPickSeat: () => void
   onHome: () => void
 }) {
@@ -631,13 +644,18 @@ function Lobby({
       <p className="lede">Scan, tap, or shout the code across the living room.</p>
       <p className="code-pill">{config.gameCode}</p>
       <QrShare url={url} />
-      <p className="hint" style={{ wordBreak: 'break-all' }}>
-        {url}
-      </p>
       {copied ? <p className="copied">Link copied. You’re welcome.</p> : null}
       <button type="button" className="btn btn-secondary btn-block" onClick={onCopy}>
         Copy link
       </button>
+      <button type="button" className="btn btn-ghost btn-block" onClick={onToggleLink}>
+        {showLink ? 'Hide full link' : 'Show full link'}
+      </button>
+      {showLink ? (
+        <p className="hint" style={{ wordBreak: 'break-all' }}>
+          {url}
+        </p>
+      ) : null}
       <p className="meta">
         {config.playerCount} players · {config.imposterCount}{' '}
         {config.imposterCount === 1 ? 'imposter' : 'imposters'} ·{' '}
