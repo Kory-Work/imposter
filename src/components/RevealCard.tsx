@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { SeatView } from '../engine/game.ts'
 import { crewFlavor, imposterFlavor } from '../copy.ts'
 
@@ -19,6 +19,11 @@ export function RevealCard({
   const [hasPeeked, setHasPeeked] = useState(false)
   const lockedRef = useRef(false)
   const holdStarted = useRef<number | null>(null)
+  const readyAt = useRef(Number.POSITIVE_INFINITY)
+
+  useEffect(() => {
+    readyAt.current = Date.now() + 400
+  }, [])
 
   const show = () => {
     setRevealed(true)
@@ -38,6 +43,7 @@ export function RevealCard({
         aria-pressed={revealed}
         onPointerDown={(event) => {
           event.preventDefault()
+          if (Date.now() < readyAt.current) return
           holdStarted.current = Date.now()
           show()
         }}

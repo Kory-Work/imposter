@@ -23,13 +23,6 @@ const START_LINES = [
   'Set the tone. Preferably a confusing one.',
 ]
 
-const HANDOFF_LINES = [
-  'No peeking. We will know. We always know.',
-  'Eyes on the ceiling. Phone stays face down.',
-  'Pass it like a secret, not a hot potato. Actually, maybe a hot potato.',
-  'If you peek, the goose sees you.',
-]
-
 function pickLine(lines: readonly string[], seed: string): string {
   const rng = rngFromSeed(seed)
   return lines[Math.floor(rng() * lines.length)]!
@@ -45,12 +38,4 @@ export function imposterFlavor(gameCode: string, roundNumber: number): string {
 
 export function startFlavor(gameCode: string, roundNumber: number): string {
   return pickLine(START_LINES, `${gameCode}|r${roundNumber}|start-line`)
-}
-
-export function handoffFlavor(
-  gameCode: string,
-  roundNumber: number,
-  seat: number,
-): string {
-  return pickLine(HANDOFF_LINES, `${gameCode}|r${roundNumber}|handoff|${seat}`)
 }

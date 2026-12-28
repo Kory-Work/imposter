@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   type GameConfig,
+  MAX_PLAYERS,
+  clampPlayerCount,
   createDefaultConfig,
   dealRound,
   generateGameCode,
@@ -140,6 +142,16 @@ describe('dealRound', () => {
       [1, 2, 3].map((round) => dealRound(game, round).word),
     )
     expect(words).toEqual(new Set(['Lake House', 'Bingo Night', 'Dad Jokes']))
+  })
+})
+
+describe('player count', () => {
+  it('caps player count at 50 and keeps the minimum of 3', () => {
+    expect(clampPlayerCount(1e9)).toBe(MAX_PLAYERS)
+    expect(clampPlayerCount(51)).toBe(50)
+    expect(clampPlayerCount(50)).toBe(50)
+    expect(clampPlayerCount(1)).toBe(3)
+    expect(parseGameSearch('?mode=sync&code=KITE&players=5000')?.config.playerCount).toBe(50)
   })
 })
 

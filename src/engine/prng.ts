@@ -1,4 +1,3 @@
-/** FNV-1a 32-bit hash so string seeds become stable integers. */
 export function hashString(input: string): number {
   let hash = 2166136261
   for (let i = 0; i < input.length; i += 1) {
@@ -8,7 +7,6 @@ export function hashString(input: string): number {
   return hash >>> 0
 }
 
-/** Small, fast, deterministic PRNG. Same seed always yields the same stream. */
 export function mulberry32(seed: number): () => number {
   let state = seed >>> 0
   return () => {
@@ -23,7 +21,6 @@ export function rngFromSeed(seed: string): () => number {
   return mulberry32(hashString(seed))
 }
 
-/** Fisher–Yates shuffle using a provided RNG. Does not mutate the input. */
 export function shuffle<T>(items: readonly T[], rng: () => number): T[] {
   const copy = items.slice()
   for (let i = copy.length - 1; i > 0; i -= 1) {

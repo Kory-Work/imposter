@@ -6,7 +6,7 @@ type QrShareProps = {
 }
 
 export function QrShare({ url }: QrShareProps) {
-  const [src, setSrc] = useState<string>('')
+  const [result, setResult] = useState<{ url: string; src: string } | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -14,21 +14,31 @@ export function QrShare({ url }: QrShareProps) {
       margin: 1,
       width: 480,
       color: { dark: '#14081f', light: '#ffffff' },
-    }).then((dataUrl) => {
-      if (!cancelled) setSrc(dataUrl)
     })
+      .then((dataUrl) => {
+        if (!cancelled) setResult({ url, src: dataUrl })
+      })
+      .catch(() => {
+        if (!cancelled) setResult({ url, src: '' })
+      })
     return () => {
       cancelled = true
     }
   }, [url])
 
-  if (!src) {
+  const current = result?.url === url ? result : null
+
+  if (current && !current.src) {
+    return <div className="qr-wrap qr-fallback">QR unavailable — copy the link instead</div>
+  }
+
+  if (!current) {
     return <div className="qr-wrap">Mixing QR sauce…</div>
   }
 
   return (
     <div className="qr-wrap">
-      <img src={src} alt="QR code for joining this game" />
+      <img src={current.src} alt="QR code for joining this game" />
     </div>
   )
 }

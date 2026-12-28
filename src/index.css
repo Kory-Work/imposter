@@ -131,7 +131,6 @@ button {
   gap: 12px;
 }
 
-.card,
 .panel {
   background: rgba(44, 24, 68, 0.88);
   border: 1px solid rgba(255, 246, 228, 0.08);
@@ -201,8 +200,6 @@ button {
 }
 
 .stepper input,
-.field,
-.select,
 .textarea {
   width: 100%;
   min-height: var(--touch);
@@ -216,8 +213,6 @@ button {
   font-size: 1.2rem;
 }
 
-.field,
-.select,
 .textarea {
   text-align: left;
   font-size: 1rem;
@@ -311,12 +306,6 @@ button {
   font-weight: 800;
 }
 
-.seat[aria-pressed='true'] {
-  background: var(--gold);
-  color: #2a1a00;
-  border-color: var(--gold);
-}
-
 .privacy-card {
   min-height: 340px;
   border-radius: 28px;
@@ -375,6 +364,14 @@ button {
   background: white;
   border-radius: 20px;
   padding: 12px;
+}
+
+.qr-fallback {
+  min-height: 120px;
+  padding: 16px;
+  color: var(--ink);
+  font-weight: 800;
+  text-align: center;
 }
 
 .qr-wrap img {
@@ -444,13 +441,6 @@ button {
 
 .modal li + li {
   margin-top: 8px;
-}
-
-.footer-actions {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 .error {

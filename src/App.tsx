@@ -8,6 +8,7 @@ import { startFlavor } from './copy.ts'
 import {
   DEFAULT_IMPOSTERS,
   DEFAULT_PLAYERS,
+  MAX_PLAYERS,
   MIN_PLAYERS,
   type GameConfig,
   clampImposterCount,
@@ -24,7 +25,6 @@ import {
   CATEGORY_OPTIONS,
   type CategoryId,
   parseCustomWords,
-  serializeCustomWords,
 } from './engine/words.ts'
 
 type Mode = 'sync' | 'pass'
@@ -55,6 +55,7 @@ type Screen =
 
 const SETUP_KEY = 'imposter-setup'
 const SEAT_KEY = 'imposter-seat'
+const PASS_KEY = 'imposter-pass'
 
 function loadDraft(): SetupDraft {
   try {
@@ -100,9 +101,29 @@ function clearUrl() {
   window.history.replaceState({}, '', window.location.pathname)
 }
 
+function loadPassScreen(): Screen {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(PASS_KEY) ?? 'null') as Extract<
+      Screen,
+      { name: 'pass' }
+    > | null
+    if (saved?.name === 'pass' && saved.config && saved.seat >= 1) {
+      const playerCount = clampPlayerCount(saved.config.playerCount)
+      return {
+        ...saved,
+        config: { ...saved.config, playerCount },
+        seat: Math.min(saved.seat, playerCount),
+      }
+    }
+  } catch {
+    return { name: 'home' }
+  }
+  return { name: 'home' }
+}
+
 function screenFromLocation(): Screen {
   const parsed = parseGameSearch(window.location.search)
-  if (!parsed) return { name: 'home' }
+  if (!parsed) return loadPassScreen()
   const savedSeat = Number(sessionStorage.getItem(seatStorageKey(parsed.config.gameCode)))
   if (savedSeat >= 1 && savedSeat <= parsed.config.playerCount) {
     return {
@@ -126,6 +147,7 @@ export default function App() {
   const [joinValue, setJoinValue] = useState('')
   const [joinError, setJoinError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const [showLink, setShowLink] = useState(false)
   const [confirmReveal, setConfirmReveal] = useState(false)
   const [answerOpen, setAnswerOpen] = useState(false)
@@ -134,6 +156,14 @@ export default function App() {
   useEffect(() => {
     saveDraft(draft)
   }, [draft])
+
+  useEffect(() => {
+    if (screen.name === 'pass') {
+      sessionStorage.setItem(PASS_KEY, JSON.stringify(screen))
+    } else {
+      sessionStorage.removeItem(PASS_KEY)
+    }
+  }, [screen])
 
   const round = useMemo(() => {
     if (
@@ -208,7 +238,7 @@ export default function App() {
     setTimerSeconds(null)
     if (mode === 'sync') {
       writeUrl(config, next)
-      setScreen({ name: 'play', config, roundNumber: next, seat: seat ?? 1 })
+      setScreen({ name: 'reveal', config, roundNumber: next, seat: seat ?? 1 })
       return
     }
     setScreen({
@@ -319,6 +349,7 @@ export default function App() {
               label="Players"
               value={draft.playerCount}
               min={MIN_PLAYERS}
+              max={MAX_PLAYERS}
               onChange={(playerCount) => updateDraft({ playerCount })}
             />
             <Stepper
@@ -398,12 +429,19 @@ export default function App() {
           config={screen.config}
           roundNumber={screen.roundNumber}
           copied={copied}
+          copyFailed={copyFailed}
           showLink={showLink}
           onToggleLink={() => setShowLink((value) => !value)}
           onCopy={async () => {
-            await navigator.clipboard.writeText(buildShareUrl(screen.config, screen.roundNumber))
-            setCopied(true)
-            window.setTimeout(() => setCopied(false), 1600)
+            try {
+              await navigator.clipboard.writeText(buildShareUrl(screen.config, screen.roundNumber))
+              setCopyFailed(false)
+              setCopied(true)
+              window.setTimeout(() => setCopied(false), 1600)
+            } catch {
+              setCopyFailed(true)
+              setShowLink(true)
+            }
           }}
           onPickSeat={() =>
             setScreen({
@@ -622,6 +660,7 @@ function Lobby({
   config,
   roundNumber,
   copied,
+  copyFailed,
   showLink,
   onCopy,
   onToggleLink,
@@ -631,6 +670,7 @@ function Lobby({
   config: GameConfig
   roundNumber: number
   copied: boolean
+  copyFailed: boolean
   showLink: boolean
   onCopy: () => void
   onToggleLink: () => void
@@ -641,10 +681,11 @@ function Lobby({
   return (
     <main className="stack">
       <h2 className="screen-title">Gather the phones</h2>
-      <p className="lede">Scan, tap, or shout the code across the living room.</p>
+      <p className="lede">Scan the QR code or copy the link to share with everyone.</p>
       <p className="code-pill">{config.gameCode}</p>
       <QrShare url={url} />
       {copied ? <p className="copied">Link copied. You’re welcome.</p> : null}
+      {copyFailed ? <p className="error">Couldn’t copy. The link is below.</p> : null}
       <button type="button" className="btn btn-secondary btn-block" onClick={onCopy}>
         Copy link
       </button>
@@ -660,7 +701,7 @@ function Lobby({
         {config.playerCount} players · {config.imposterCount}{' '}
         {config.imposterCount === 1 ? 'imposter' : 'imposters'} ·{' '}
         {config.categoryId === 'custom'
-          ? serializeCustomWords(config.customWords)
+          ? `${config.customWords.length} custom words`
           : CATEGORY_OPTIONS.find((option) => option.id === config.categoryId)?.label}
       </p>
       <button type="button" className="btn btn-primary btn-block" onClick={onPickSeat}>
@@ -708,8 +749,6 @@ function PassPlay({
   onNextRound: () => void
   onHome: () => void
 }) {
-  const round = dealRound(screen.config, screen.roundNumber)
-
   if (screen.phase === 'handoff') {
     return (
       <main className="stack">
@@ -732,7 +771,17 @@ function PassPlay({
       <main className="stack">
         <h2 className="screen-title">Player {screen.seat}, peek</h2>
         <RevealCard
-          view={viewForSeat(screen.config, round, screen.seat)}
+          view={viewForSeat(
+            screen.config,
+            {
+              roundNumber: screen.roundNumber,
+              word: roundWord,
+              categoryLabel,
+              imposterSeats,
+              starterSeat,
+            },
+            screen.seat,
+          )}
           gameCode={screen.config.gameCode}
           continueLabel={
             screen.seat >= screen.config.playerCount

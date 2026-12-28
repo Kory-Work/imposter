@@ -3,11 +3,11 @@ import {
   type CategoryId,
   type DealtWord,
   getWordPool,
-  isCategoryId,
 } from './words.ts'
 
 export const MIN_PLAYERS = 3
 export const DEFAULT_PLAYERS = 8
+export const MAX_PLAYERS = 50
 export const DEFAULT_IMPOSTERS = 1
 export const GAME_CODE_LENGTH = 4
 export const GAME_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
@@ -41,7 +41,7 @@ export type SeatView = {
 
 export function clampPlayerCount(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_PLAYERS
-  return Math.max(MIN_PLAYERS, Math.floor(value))
+  return Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, Math.floor(value)))
 }
 
 export function maxImposterCount(playerCount: number): number {
@@ -174,19 +174,4 @@ export function formatSeatList(seats: readonly number[]): string {
   if (seats.length === 2) return `Player ${seats[0]} and Player ${seats[1]}`
   const head = seats.slice(0, -1).map((seat) => `Player ${seat}`).join(', ')
   return `${head}, and Player ${seats[seats.length - 1]}`
-}
-
-export function sanitizeConfig(config: GameConfig): GameConfig {
-  const playerCount = clampPlayerCount(config.playerCount)
-  const categoryId = isCategoryId(config.categoryId) ? config.categoryId : 'mix'
-  return {
-    gameCode: isValidGameCode(config.gameCode)
-      ? config.gameCode
-      : normalizeGameCode(config.gameCode).padEnd(GAME_CODE_LENGTH, 'X'),
-    playerCount,
-    imposterCount: clampImposterCount(config.imposterCount, playerCount),
-    categoryId,
-    customWords: config.customWords,
-    hintEnabled: Boolean(config.hintEnabled),
-  }
 }
