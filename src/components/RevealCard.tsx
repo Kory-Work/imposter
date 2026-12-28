@@ -16,8 +16,8 @@ export function RevealCard({
   continueLabel = 'Card is hidden — continue',
 }: RevealCardProps) {
   const [revealed, setRevealed] = useState(false)
-  const [locked, setLocked] = useState(false)
   const [hasPeeked, setHasPeeked] = useState(false)
+  const lockedRef = useRef(false)
   const holdStarted = useRef<number | null>(null)
 
   const show = () => {
@@ -26,8 +26,8 @@ export function RevealCard({
   }
 
   const hide = () => {
+    lockedRef.current = false
     setRevealed(false)
-    setLocked(false)
   }
 
   return (
@@ -45,15 +45,15 @@ export function RevealCard({
           const started = holdStarted.current
           holdStarted.current = null
           if (started && Date.now() - started < 220) {
-            setLocked(true)
+            lockedRef.current = true
             show()
             return
           }
-          if (!locked) hide()
+          if (!lockedRef.current) hide()
         }}
         onPointerCancel={hide}
         onPointerLeave={() => {
-          if (!locked) hide()
+          if (!lockedRef.current) hide()
         }}
         onContextMenu={(event) => event.preventDefault()}
       >
