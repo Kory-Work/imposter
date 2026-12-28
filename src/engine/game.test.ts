@@ -12,8 +12,19 @@ import {
   wordForRound,
 } from './game.ts'
 import { rngFromSeed, shuffle } from './prng.ts'
-import { buildShareSearchParams, parseGameSearch, parseShareInput } from './url.ts'
-import { countBuiltInWords, getWordPool, parseCustomWords } from './words.ts'
+import {
+  buildShareSearchParams,
+  inviteProblem,
+  isInviteAttempt,
+  parseGameSearch,
+  parseShareInput,
+} from './url.ts'
+import {
+  MAX_CUSTOM_WORD_LENGTH,
+  countBuiltInWords,
+  getWordPool,
+  parseCustomWords,
+} from './words.ts'
 
 function config(overrides: Partial<GameConfig> = {}): GameConfig {
   return createDefaultConfig({
@@ -22,6 +33,7 @@ function config(overrides: Partial<GameConfig> = {}): GameConfig {
     imposterCount: 1,
     categoryId: 'mix',
     customWords: [],
+    customCategoryName: '',
     hintEnabled: true,
     ...overrides,
   })
@@ -38,6 +50,11 @@ describe('word packs', () => {
       'Uncle Bob',
       'Lake house',
     ])
+  })
+
+  it('clamps extra-long custom words', () => {
+    const long = 'A'.repeat(MAX_CUSTOM_WORD_LENGTH + 12)
+    expect(parseCustomWords(long)[0]).toHaveLength(MAX_CUSTOM_WORD_LENGTH)
   })
 
   it('includes cheeky family-safe staples in Mix All', () => {
@@ -163,6 +180,7 @@ describe('share URLs', () => {
       imposterCount: 3,
       categoryId: 'custom',
       customWords: ['Lake House', 'Uncle Bob'],
+      customCategoryName: 'Family jokes',
       hintEnabled: false,
     })
     const parsed = parseGameSearch(`?${buildShareSearchParams(game, 4).toString()}`)
@@ -173,6 +191,14 @@ describe('share URLs', () => {
     const game = config({ gameCode: 'BEAR', playerCount: 3 })
     const url = `https://imposter.pages.dev/?${buildShareSearchParams(game, 2).toString()}`
     expect(parseShareInput(url)).toEqual({ config: game, roundNumber: 2 })
+  })
+
+  it('flags incomplete invite links instead of treating them as home', () => {
+    expect(isInviteAttempt('?mode=sync')).toBe(true)
+    expect(parseGameSearch('?mode=sync')).toBeNull()
+    expect(inviteProblem('?mode=sync')).toMatch(/missing the game details/i)
+    expect(parseGameSearch('?mode=sync&code=AB')).toBeNull()
+    expect(isInviteAttempt('')).toBe(false)
   })
 })
 

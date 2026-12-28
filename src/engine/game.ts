@@ -2,6 +2,7 @@ import { rngFromSeed, shuffle } from './prng.ts'
 import {
   type CategoryId,
   type DealtWord,
+  clampCustomCategoryName,
   getWordPool,
 } from './words.ts'
 
@@ -18,6 +19,7 @@ export type GameConfig = {
   imposterCount: number
   categoryId: CategoryId
   customWords: string[]
+  customCategoryName: string
   hintEnabled: boolean
 }
 
@@ -89,6 +91,7 @@ export function createDefaultConfig(
     ),
     categoryId: overrides.categoryId ?? 'mix',
     customWords: overrides.customWords ?? [],
+    customCategoryName: clampCustomCategoryName(overrides.customCategoryName ?? ''),
     hintEnabled: overrides.hintEnabled ?? true,
   }
 }
@@ -102,7 +105,11 @@ function deckSeed(config: GameConfig): string {
 }
 
 export function buildWordDeck(config: GameConfig): DealtWord[] {
-  const pool = getWordPool(config.categoryId, config.customWords)
+  const pool = getWordPool(
+    config.categoryId,
+    config.customWords,
+    config.customCategoryName,
+  )
   if (pool.length === 0) {
     throw new Error('Word pool is empty')
   }
