@@ -13,7 +13,7 @@ export function QrShare({ url }: QrShareProps) {
     QRCode.toDataURL(url, {
       margin: 1,
       width: 480,
-      color: { dark: '#14081f', light: '#ffffff' },
+      color: { dark: '#111111', light: '#ffffff' },
     })
       .then((dataUrl) => {
         if (!cancelled) setResult({ url, src: dataUrl })
@@ -33,7 +33,7 @@ export function QrShare({ url }: QrShareProps) {
   }
 
   if (!current) {
-    return <div className="qr-wrap">Mixing QR sauce…</div>
+    return <div className="qr-wrap">Making the QR code…</div>
   }
 
   return (

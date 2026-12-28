@@ -29,10 +29,12 @@ export function Stepper({ label, value, min, max, onChange }: StepperProps) {
     if (next !== value) onChange(next)
   }
 
+  const inputId = `${label.toLowerCase().replace(/\s+/g, '-')}-count`
+
   return (
     <div>
       <div className="label">
-        <span>{label}</span>
+        <label htmlFor={inputId}>{label}</label>
         <span className="meta">{max === undefined ? `${min}+` : `${min}–${max}`}</span>
       </div>
       <div className="stepper">
@@ -45,6 +47,7 @@ export function Stepper({ label, value, min, max, onChange }: StepperProps) {
           −
         </button>
         <input
+          id={inputId}
           inputMode="numeric"
           aria-label={label}
           value={draft}

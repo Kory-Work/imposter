@@ -6,6 +6,7 @@ import {
   normalizeGameCode,
 } from './game.ts'
 import {
+  clampCustomCategoryName,
   isCategoryId,
   parseCustomWords,
   serializeCustomWords,
@@ -31,7 +32,35 @@ export function buildShareSearchParams(
   if (config.categoryId === 'custom' && config.customWords.length > 0) {
     params.set('words', serializeCustomWords(config.customWords))
   }
+  if (config.categoryId === 'custom' && config.customCategoryName) {
+    params.set('label', config.customCategoryName)
+  }
   return params
+}
+
+export function isInviteAttempt(search: string): boolean {
+  const params = new URLSearchParams(
+    search.startsWith('?') ? search.slice(1) : search,
+  )
+  return params.get('mode') === 'sync' || params.has('code')
+}
+
+export function inviteProblem(search: string): string {
+  const params = new URLSearchParams(
+    search.startsWith('?') ? search.slice(1) : search,
+  )
+  const code = normalizeGameCode(params.get('code') ?? '')
+  if (!code) {
+    return 'This invite link is missing the game details. Ask the host to share the full link or QR code.'
+  }
+  if (!isValidGameCode(code)) {
+    return 'This invite link looks incomplete. Ask the host to send the full link again.'
+  }
+  const categoryRaw = params.get('cat') ?? 'mix'
+  if (categoryRaw === 'custom' && parseCustomWords(params.get('words') ?? '').length === 0) {
+    return 'This custom-word invite is missing its word list. Ask the host to share the link again.'
+  }
+  return 'This invite link could not be opened. Ask the host to share a fresh link.'
 }
 
 export function buildShareUrl(
@@ -75,6 +104,7 @@ export function parseGameSearch(search: string): ParsedGameUrl | null {
       ),
       categoryId,
       customWords,
+      customCategoryName: clampCustomCategoryName(params.get('label') ?? ''),
       hintEnabled: hintParam !== '0',
     },
     roundNumber,

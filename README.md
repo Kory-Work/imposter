@@ -1,12 +1,12 @@
 # Imposter
 
-A zero-backend party game for family get-togethers. One secret word, one (or more) Imposters, and just enough chaos for a 10–20 minute round.
+A party game for family get-togethers. One secret word, one (or more) Imposters, and just enough chaos for a 10–20 minute round.
 
-Play on **synced phones** or **pass one phone** around the table. No accounts, no database, no WebSockets.
+Play on **synced phones** or **pass one phone** around the table. No accounts and nothing to install.
 
 ## How to play
 
-1. Choose **Synced Phones** or **Pass One Phone**.
+1. The host taps **Create a game**. Everyone else taps **Join a game** or opens the invite link.
 2. Set the player count (3 or more), Imposter count, category, and whether the Imposter gets a category hint.
 3. Each player privately peeks at their card:
    - Crew sees the secret word and category.
@@ -17,17 +17,11 @@ Play on **synced phones** or **pass one phone** around the table. No accounts, n
 
 Custom words accept commas or new lines, which is handy for family inside jokes.
 
-## Zero-backend sync
+## How phones stay in sync
 
-The host creates a 4-letter game code and a shareable URL. That URL encodes the code, player count, Imposter count, category, hint toggle, round number, and any custom words.
+The host creates a shareable invite link. That URL carries the setup and round number.
 
-Every phone runs the same deterministic engine:
-
-- A PRNG is seeded from the game code, round number, and setup.
-- The word deck is shuffled once per game, so consecutive rounds do not immediately repeat.
-- Imposter seats and the “Starts first” player are derived from the same seed.
-
-Same link + same round = same word, same Imposters, same starter. Refreshing a phone does not reshuffle the round.
+Every phone runs the same game logic from that link, so the same link and round always produce the same word, Imposters, and starter. Refreshing a phone does not reshuffle the round.
 
 ## Local development
 

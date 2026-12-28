@@ -351,16 +351,26 @@ export type DealtWord = {
   categoryLabel: string
 }
 
+export const MAX_CUSTOM_WORD_LENGTH = 40
+export const MAX_CUSTOM_WORDS = 60
+export const MAX_CUSTOM_CATEGORY_LENGTH = 32
+export const DEFAULT_CUSTOM_CATEGORY_LABEL = 'Custom Words'
+
+export function clampCustomCategoryName(value: string): string {
+  return value.trim().replace(/\s+/g, ' ').slice(0, MAX_CUSTOM_CATEGORY_LENGTH)
+}
+
 export function parseCustomWords(raw: string): string[] {
   const seen = new Set<string>()
   const words: string[] = []
   for (const part of raw.split(/[\n,]+/)) {
-    const word = part.trim().replace(/\s+/g, ' ')
+    const word = part.trim().replace(/\s+/g, ' ').slice(0, MAX_CUSTOM_WORD_LENGTH)
     if (!word) continue
     const key = word.toLowerCase()
     if (seen.has(key)) continue
     seen.add(key)
     words.push(word)
+    if (words.length >= MAX_CUSTOM_WORDS) break
   }
   return words
 }
@@ -384,10 +394,13 @@ function uniqueWords(entries: DealtWord[]): DealtWord[] {
 export function getWordPool(
   categoryId: CategoryId,
   customWords: readonly string[],
+  customCategoryName = DEFAULT_CUSTOM_CATEGORY_LABEL,
 ): DealtWord[] {
   if (categoryId === 'custom') {
+    const categoryLabel =
+      clampCustomCategoryName(customCategoryName) || DEFAULT_CUSTOM_CATEGORY_LABEL
     return uniqueWords(
-      customWords.map((word) => ({ word, categoryLabel: 'Custom Words' })),
+      customWords.map((word) => ({ word, categoryLabel })),
     )
   }
 

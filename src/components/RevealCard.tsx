@@ -25,6 +25,22 @@ export function RevealCard({
     readyAt.current = Date.now() + 400
   }, [])
 
+  useEffect(() => {
+    const hideIfBackgrounded = () => {
+      if (document.visibilityState !== 'visible') {
+        lockedRef.current = false
+        holdStarted.current = null
+        setRevealed(false)
+      }
+    }
+    document.addEventListener('visibilitychange', hideIfBackgrounded)
+    window.addEventListener('pagehide', hideIfBackgrounded)
+    return () => {
+      document.removeEventListener('visibilitychange', hideIfBackgrounded)
+      window.removeEventListener('pagehide', hideIfBackgrounded)
+    }
+  }, [])
+
   const show = () => {
     setRevealed(true)
     setHasPeeked(true)
@@ -35,12 +51,26 @@ export function RevealCard({
     setRevealed(false)
   }
 
+  const toggleLocked = () => {
+    if (revealed && lockedRef.current) {
+      hide()
+      return
+    }
+    lockedRef.current = true
+    show()
+  }
+
   return (
     <div className="stack">
       <button
         type="button"
-        className={`privacy-card ${revealed ? (view.isImposter ? 'imposter' : 'crew') : 'hidden-card'}`}
+        className={`privacy-card ${revealed ? 'revealed-card' : 'hidden-card'}`}
         aria-pressed={revealed}
+        aria-label={
+          revealed
+            ? 'Secret card revealed. Activate to hide it.'
+            : 'Secret card hidden. Hold or activate to peek.'
+        }
         onPointerDown={(event) => {
           event.preventDefault()
           if (Date.now() < readyAt.current) return
@@ -60,6 +90,12 @@ export function RevealCard({
         onPointerCancel={hide}
         onPointerLeave={() => {
           if (!lockedRef.current) hide()
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            toggleLocked()
+          }
         }}
         onContextMenu={(event) => event.preventDefault()}
       >

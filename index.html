@@ -3,19 +3,52 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#14081f" />
-    <meta name="description" content="A zero-backend Imposter party game for family get-togethers. Cheeky words, synced phones, no server required." />
+    <meta name="theme-color" content="#f3f3f0" />
+    <meta
+      name="description"
+      content="A family party game of secret words, sneaky Imposters, and big accusations. Play on synced phones or pass one phone around the table."
+    />
+    <meta property="og:title" content="Imposter" />
+    <meta
+      property="og:description"
+      content="A family party game of secret words, sneaky Imposters, and big accusations."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Imposter" />
+    <meta
+      name="twitter:description"
+      content="A family party game of secret words, sneaky Imposters, and big accusations."
+    />
+    <meta name="twitter:image" content="/og.jpg" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Imposter" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <title>Imposter — Family Party Game</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot">Loading the table…</div>
+    </div>
+    <noscript>
+      <div class="boot">
+        Imposter needs JavaScript. Turn it on, then reload to host or join a game.
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
